@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FocusFlow - Smart Study Planner</title>
+    <meta name="description" content="Stay organized and consistent with FocusFlow - a modern study planner with Pomodoro timer, task tracking, and progress analytics">
+
+    <style>
+        /* CSS Variables */
+:root {
+  /* Colors - HSL format */
+  --background: 224 71% 4%;
+  --foreground: 213 31% 91%;
+  --card: 224 71% 6%;
+  --card-foreground: 213 31% 91%;
+  --popover: 224 71% 4%;
+  --popover-foreground: 213 31% 91%;
+  --primary: 262 83% 58%;
+  --primary-glow: 270 100% 75%;
+  --primary-foreground: 210 40% 98%;
+  --secondary: 215 28% 17%;
+  --secondary-foreground: 210 40% 98%;
+  --muted: 223 47% 11%;
+  --muted-foreground: 215.4 16.3% 56.9%;
+  --accent: 216 34% 17%;
+  --accent-foreground: 210 40% 98%;
+  --destructive: 0 63% 31%;
+  --destructive-foreground: 210 40% 98%;
+  --border: 216 34% 17%;
+  --input: 216 34% 17%;
+  --ring: 263 70% 50%;
+  --success: 142 71% 45%;
+  --success-foreground: 144 61% 20%;
+  
+  /* Gradients */
+  --gradient-primary: linear-gradient(135deg, hsl(262 83% 58%), hsl(270 100% 75%));
+  --gradient-success: linear-gradient(135deg, hsl(142 71% 45% / 0.2), hsl(142 71% 45% / 0.1));
+  --gradient-card: linear-gradient(135deg, hsl(224 71% 6%), hsl(223 47% 11%));
+  
+  /* Shadows */
+  --shadow-soft: 0 2px 8px hsl(262 83% 58% / 0.1);
+  --shadow-medium: 0 4px 16px hsl(262 83% 58% / 0.2);
+  --shadow-glow: 0 0 30px hsl(270 100% 75% / 0.3);
+  
+  /* Transitions */
+  --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+[data-theme="light"] {
+  --background: 0 0% 100%;
+  --foreground: 224 71% 4%;
+  --card: 0 0% 100%;
+  --card-foreground: 224 71% 4%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 224 71% 4%;
+  --primary: 262 83% 58%;
+  --primary-glow: 270 100% 75%;
+  --primary-foreground: 210 40% 98%;
+  --secondary: 220 14% 96%;
+  --secondary-foreground: 220 9% 46%;
+  --muted: 220 14% 96%;
+  --muted-foreground: 220 9% 46%;
+  --accent: 220 14% 96%;
+  --accent-foreground: 220 9% 46%;
+  --destructive: 0 84% 60%;
+  --destructive-foreground: 210 40% 98%;
+  --border: 220 13% 91%;
+  --input: 220 13% 91%;
+  --ring: 263 70% 50%;
+  --gradient-card: linear-gradient(135deg, hsl(0 0% 100%), hsl(220 14% 96%));
+}
+
+/* Reset & Base Styles */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+  line-height: 1.6;
+  transition: var(--transition-smooth);
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+/* Header */
+.header {
+  border-bottom: 1px solid hsl(var(--border) / 0.5);
+  backdrop-filter: blur(10px);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: hsl(var(--background) / 0.8);
+}
+
+.header-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 0;
+}
+
+.logo-section {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.logo-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--gradient-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  box-shadow: var(--shadow-glow);
+}
+
+.logo-text h1 {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.logo-text p {
+  font-size: 0.75rem;
+  color: hsl(var(--muted-foreground));
+}
+
+.theme-toggle {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid hsl(var(--border));
+  background: hsl(var(--background));
+  cursor: pointer;
+  transition: var(--transition-smooth);
+  font-size: 1.25rem;
+}
+
+.theme-toggle:hover {
+  background: hsl(var(--accent));
+}
+
+[data-theme="light"] .sun-icon { display: none; }
+[data-theme="dark"] .moon-icon { display: none; }
+
+/* Main Content */
+.main-content {
+  padding: 2rem 1rem;
+}
+
+/* Tabs */
+.tabs-list {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  max-width: 28rem;
+  margin: 0 auto 2rem;
+  background: hsl(var(--muted));
+  border-radius: 12px;
+  padding: 4px;
+  box-shadow: var(--shadow-soft);
+}
+
+.tab-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  border: none;
+  background: transparent;
+  color: hsl(var(--muted-foreground));
+  border-radius: 8px;
+  cursor: pointer;
+  transition: var(--transition-smooth);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.tab-button:hover {
+  background: hsl(var(--accent));
+}
+
+.tab-button.active {
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+  box-shadow: var(--shadow-soft);
+}
+
+.tab-content {
+  display: none;
+  animation: fadeIn 0.3s ease-out;
+}
+
+.tab-content.active {
+  display: block;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Cards */
+.card {
+  background: var(--gradient-card);
+  border: 1px solid hsl(var(--border));
+  border-radius: 16px;
+  padding: 1.5rem;
+  box-shadow: var(--shadow-medium);
+  margin-bottom: 1.5rem;
+}
+
+.gradient-card {
+  background: var(--gradient-card);
+}
+
+.gradient-success {
+  background: var(--gradient-success);
+}
+
+/* Dashboard */
+.dashboard-header {
+  margin-bottom: 2rem;
+}
+
+.gradient-text {
+  font-size: 2rem;
+  font-weight: 700;
+  background: var(--gradient-primary);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 0.5rem;
+}
+
+.subtitle {
+  color: hsl(var(--muted-foreground));
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.stats-card {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.5rem;
+}
+
+.stats-icon {
+  font-size: 2rem;
+}
+
+.stats-info h3 {
+  font-size: 0.875rem;
+  color: hsl(var(--muted-foreground));
+  margin-bottom: 0.25rem;
+}
+
+.stats-value {
+  font-size: 1.875rem;
+  font-weight: 700;
+  margin-bottom: 0.25rem;
+}
+
+.stats-trend {
+  font-size: 0.75rem;
+  color: hsl(var(--muted-foreground));
+}
+
+.section-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin-bottom: 1rem;
+}
+
+.week-activity {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.activity-day {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  animation: fadeIn 0.3s ease-out;
+}
+
+.day-name {
+  font-size: 0.875rem;
+  font-weight: 500;
+  width: 3rem;
+}
+
+.activity-bar-container {
+  flex: 1;
+  height: 2rem;
+  background: hsl(var(--muted));
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.activity-bar {
+  height: 100%;
+  background: linear-gradient(135deg, hsl(142 71% 45%), hsl(142 71% 55%));
+  display: flex;
+  align-items: center;
+  padding: 0 0.5rem;
+  transition: width 0.5s ease-out;
+}
+
+.activity-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: hsl(var(--success-foreground));
+}
+
+.perfect-score {
+  text-align: center;
+}
+
+.perfect-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: hsl(var(--success-foreground));
+  margin-bottom: 0.5rem;
+}
+
+.perfect-text {
+  color: hsl(var(--success-foreground) / 0.9);
+}
+
+/* Tasks */
+.tasks-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.5rem;
+}
+
+.tasks-header h2 {
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.task-input {
+  animation: slideDown 0.3s ease-out;
+  margin-bottom: 1rem;
+}
+
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.task-input-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.input {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  background: hsl(var(--background));
+  border: 1px solid hsl(var(--border));
+  border-radius: 8px;
+  color: hsl(var(--foreground));
+  font-size: 0.875rem;
+  transition: var(--transition-smooth);
+}
+
+.input:focus {
+  outline: none;
+  border-color: hsl(var(--primary));
+  box-shadow: 0 0 0 2px hsl(var(--ring) / 0.2);
+}
+
+.select {
+  flex: 1;
+  padding: 0.75rem 1rem;
+  background: hsl(var(--background));
+  border: 1px solid hsl(var(--border));
+  border-radius: 8px;
+  color: hsl(var(--foreground));
+  cursor: pointer;
+}
+
+.section-subtitle {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: hsl(var(--muted-foreground));
+  margin-bottom: 0.75rem;
+}
+
+.tasks-section {
+  margin-bottom: 1.5rem;
+}
+
+.task-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem;
+  background: var(--gradient-card);
+  border: 1px solid hsl(var(--border));
+  border-radius: 12px;
+  margin-bottom: 0.5rem;
+  box-shadow: var(--shadow-soft);
+  transition: var(--transition-smooth);
+  animation: fadeIn 0.3s ease-out;
+}
+
+.task-item:hover {
+  box-shadow: var(--shadow-medium);
+}
+
+.task-item.completed {
+  background: hsl(var(--muted) / 0.5);
+}
+
+.task-checkbox {
+  width: 24px;
+  height: 24px;
+  border: 2px solid hsl(var(--primary));
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: var(--transition-smooth);
+  flex-shrink: 0;
+}
+
+.task-checkbox:hover {
+  border-color: hsl(var(--primary-glow));
+}
+
+.task-checkbox.completed {
+  background: hsl(var(--success));
+  border-color: hsl(var(--success));
+}
+
+.task-info {
+  flex: 1;
+}
+
+.task-title {
+  font-weight: 500;
+  margin-bottom: 0.25rem;
+}
+
+.task-title.completed {
+  text-decoration: line-through;
+  color: hsl(var(--muted-foreground));
+}
+
+.task-category {
+  font-size: 0.75rem;
+  color: hsl(var(--muted-foreground));
+}
+
+.task-delete {
+  width: 36px;
+  height: 36px;
+  border: none;
+  background: transparent;
+  color: hsl(var(--muted-foreground));
+  border-radius: 8px;
+  cursor: pointer;
+  transition: var(--transition-smooth);
+  font-size: 1.125rem;
+}
+
+.task-delete:hover {
+  background: hsl(var(--destructive) / 0.1);
+  color: hsl(var(--destructive));
+}
+
+.empty-state {
+  text-align: center;
+  padding: 3rem 1.5rem;
+  color: hsl(var(--muted-foreground));
+}
+
+/* Pomodoro */
+.pomodoro-container {
+  max-width: 42rem;
+  margin: 0 auto;
+}
+
+.pomodoro-card {
+  padding: 2rem;
+}
+
+.pomodoro-header {
+  text-align: center;
+  margin-bottom: 1.5rem;
+}
+
+.pomodoro-header h2 {
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.notification-prompt {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+  font-size: 0.75rem;
+  color: hsl(var(--muted-foreground));
+}
+
+.notification-link {
+  background: none;
+  border: none;
+  color: hsl(var(--primary));
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.timer-display {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.timer-text {
+  font-size: 4.5rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 1rem;
+}
+
+.progress-bar {
+  height: 8px;
+  background: hsl(var(--muted));
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--gradient-primary);
+  border-radius: 4px;
+  transition: width 0.3s ease-out;
+}
+
+.timer-controls {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: center;
+}
+
+.info-card {
+  background: hsl(var(--muted) / 0.5);
+  margin-top: 1.5rem;
+}
+
+.info-title {
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+
+.info-list {
+  list-style: none;
+  font-size: 0.875rem;
+  color: hsl(var(--muted-foreground));
+}
+
+.info-list li {
+  margin-bottom: 0.25rem;
+}
+
+/* Buttons */
+.btn {
+  padding: 0.625rem 1.25rem;
+  border: none;
+  border-radius: 8px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: var(--transition-smooth);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+}
+
+.btn-primary {
+  background: var(--gradient-primary);
+  color: hsl(var(--primary-foreground));
+  box-shadow: var(--shadow-glow);
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 40px hsl(270 100% 75% / 0.4);
+}
+
+.btn-outline {
+  background: transparent;
+  border: 1px solid hsl(var(--border));
+  color: hsl(var(--foreground));
+}
+
+.btn-outline:hover {
+  background: hsl(var(--accent));
+}
+
+.btn-large {
+  padding: 0.875rem 2rem;
+  font-size: 1rem;
+  min-width: 8rem;
+}
+
+/* Footer */
+.footer {
+  border-top: 1px solid hsl(var(--border) / 0.5);
+  margin-top: 4rem;
+  padding: 1.5rem 0;
+  text-align: center;
+  font-size: 0.875rem;
+  color: hsl(var(--muted-foreground));
+}
+
+/* Utilities */
+.hidden {
+  display: none !important;
+}
+
+/* Responsive */
+@media (max-width: 640px) {
+  .tab-label { display: none; }
+  .gradient-text { font-size: 1.5rem; }
+  .timer-text { font-size: 3rem; }
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  .btn-large { min-width: 6rem; padding: 0.75rem 1.5rem; }
+}
+
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo-section">
+                    <div class="logo-icon">🎯</div>
+                    <div class="logo-text">
+                        <h1>FocusFlow</h1>
+                        <p>Smart Study Planner</p>
+                    </div>
+                </div>
+                <button id="themeToggle" class="theme-toggle" aria-label="Toggle theme">
+                    <span class="sun-icon">☀️</span>
+                    <span class="moon-icon">🌙</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container main-content">
+        <!-- Tab Navigation -->
+        <div class="tabs-list">
+            <button class="tab-button active" data-tab="dashboard">
+                <span class="tab-icon">📊</span>
+                <span class="tab-label">Dashboard</span>
+            </button>
+            <button class="tab-button" data-tab="tasks">
+                <span class="tab-icon">📝</span>
+                <span class="tab-label">Tasks</span>
+            </button>
+            <button class="tab-button" data-tab="pomodoro">
+                <span class="tab-icon">⏱️</span>
+                <span class="tab-label">Timer</span>
+            </button>
+        </div>
+
+        <!-- Dashboard Tab -->
+        <div id="dashboard-tab" class="tab-content active">
+            <div class="dashboard-header">
+                <h2 class="gradient-text">FocusFlow Dashboard</h2>
+                <p class="subtitle">Track your progress and stay consistent</p>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stats-card gradient-card">
+                    <div class="stats-icon">✅</div>
+                    <div class="stats-info">
+                        <h3>Tasks Completed</h3>
+                        <p class="stats-value" id="completedTasks">0</p>
+                        <p class="stats-trend" id="completionRate">0% completion rate</p>
+                    </div>
+                </div>
+                <div class="stats-card gradient-card">
+                    <div class="stats-icon">🎯</div>
+                    <div class="stats-info">
+                        <h3>Today's Pomodoros</h3>
+                        <p class="stats-value" id="todayPomodoros">0</p>
+                    </div>
+                </div>
+                <div class="stats-card gradient-card">
+                    <div class="stats-icon">🔥</div>
+                    <div class="stats-info">
+                        <h3>Current Streak</h3>
+                        <p class="stats-value" id="currentStreak">0 days</p>
+                    </div>
+                </div>
+                <div class="stats-card gradient-card">
+                    <div class="stats-icon">📈</div>
+                    <div class="stats-info">
+                        <h3>Total Tasks</h3>
+                        <p class="stats-value" id="totalTasks">0</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card gradient-card">
+                <h3 class="section-title">7-Day Activity</h3>
+                <div id="weekActivity" class="week-activity"></div>
+            </div>
+
+            <div id="perfectScore" class="card gradient-success hidden">
+                <div class="perfect-score">
+                    <p class="perfect-title">🎉 Perfect Score!</p>
+                    <p class="perfect-text">You've completed all your tasks. Keep up the amazing work!</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tasks Tab -->
+        <div id="tasks-tab" class="tab-content">
+            <div class="tasks-header">
+                <h2>Tasks</h2>
+                <button id="addTaskBtn" class="btn btn-primary">
+                    <span>➕</span> Add Task
+                </button>
+            </div>
+
+            <div id="taskInputCard" class="card gradient-card task-input hidden">
+                <input type="text" id="taskInput" class="input" placeholder="Enter task title..." />
+                <div class="task-input-actions">
+                    <select id="categorySelect" class="select">
+                        <option value="Study">Study</option>
+                        <option value="Assignment">Assignment</option>
+                        <option value="Review">Review</option>
+                        <option value="Project">Project</option>
+                        <option value="Other">Other</option>
+                    </select>
+                    <button id="submitTask" class="btn btn-primary">Add</button>
+                </div>
+            </div>
+
+            <div id="activeTasksSection" class="tasks-section hidden">
+                <h3 class="section-subtitle">Active Tasks</h3>
+                <div id="activeTasks"></div>
+            </div>
+
+            <div id="completedTasksSection" class="tasks-section hidden">
+                <h3 class="section-subtitle">Completed</h3>
+                <div id="completedTasks"></div>
+            </div>
+
+            <div id="emptyTasks" class="card gradient-card empty-state">
+                <p>No tasks yet. Add your first task to get started!</p>
+            </div>
+        </div>
+
+        <!-- Pomodoro Tab -->
+        <div id="pomodoro-tab" class="tab-content">
+            <div class="pomodoro-container">
+                <div class="card gradient-card pomodoro-card">
+                    <div class="pomodoro-header">
+                        <h2 id="pomodoroMode">Focus Time 🎯</h2>
+                        <div id="notificationPrompt" class="notification-prompt hidden">
+                            <span>🔔</span>
+                            <button id="enableNotifications" class="notification-link">Enable notifications</button>
+                        </div>
+                    </div>
+
+                    <div class="timer-display">
+                        <div class="timer-text" id="timerDisplay">25:00</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progressBar"></div>
+                        </div>
+                    </div>
+
+                    <div class="timer-controls">
+                        <button id="startPauseBtn" class="btn btn-primary btn-large">
+                            <span id="playPauseIcon">▶️</span>
+                            <span id="playPauseText">Start</span>
+                        </button>
+                        <button id="resetBtn" class="btn btn-outline btn-large">
+                            <span>🔄</span> Reset
+                        </button>
+                    </div>
+                </div>
+
+                <div class="card info-card">
+                    <h3 class="info-title">How it works:</h3>
+                    <ul class="info-list">
+                        <li>• Focus for 25 minutes</li>
+                        <li>• Take a 5-minute break</li>
+                        <li>• Repeat to boost productivity</li>
+                        <li>• Enable notifications for reminders</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>FocusFlow - Stay focused, stay consistent 🚀</p>
+        </div>
+    </footer>
+
+    <!-- Inline script moved here so DOM elements exist when referenced -->
+    <script>
+        // Storage Key
+const STORAGE_KEY = 'focusflow_data';
+
+function getStoredData() {
+  const stored = localStorage.getItem(STORAGE_KEY);
+  if (!stored) {
+    return {
+      tasks: [],
+      pomodoroSessions: [],
+      currentStreak: 0,
+      lastActiveDate: new Date().toISOString().split('T')[0]
+    };
+  }
+  return JSON.parse(stored);
+}
+
+function saveData(data) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+}
+
+function addTask(title, category) {
+  const data = getStoredData();
+  const newTask = {
+    id: crypto.randomUUID(),
+    title,
+    category,
+    completed: false,
+    createdAt: new Date().toISOString()
+  };
+  data.tasks.push(newTask);
+  saveData(data);
+  return newTask;
+}
+
+function toggleTask(taskId) {
+  const data = getStoredData();
+  const task = data.tasks.find(t => t.id === taskId);
+  if (task) {
+    task.completed = !task.completed;
+    task.completedAt = task.completed ? new Date().toISOString() : undefined;
+    saveData(data);
+    updateStreak(data);
+  }
+  return task;
+}
+
+function deleteTask(taskId) {
+  const data = getStoredData();
+  data.tasks = data.tasks.filter(t => t.id !== taskId);
+  saveData(data);
+}
+
+function addPomodoroSession() {
+  const data = getStoredData();
+  const today = new Date().toISOString().split('T')[0];
+  const session = data.pomodoroSessions.find(s => s.date === today);
+  
+  if (session) {
+    session.count++;
+  } else {
+    data.pomodoroSessions.push({ date: today, count: 1 });
+  }
+  
+  saveData(data);
+  updateStreak(data);
+}
+
+function updateStreak(data) {
+  const today = new Date().toISOString().split('T')[0];
+  const yesterday = new Date(Date.now() - 86400000).toISOString().split('T')[0];
+  
+  const hasActivityToday =
+    data.tasks.some(t => t.completedAt?.startsWith(today)) ||
+    data.pomodoroSessions.some(s => s.date === today);
+  
+  if (hasActivityToday) {
+    if (data.lastActiveDate === yesterday || data.lastActiveDate === today) {
+      if (data.lastActiveDate === yesterday) {
+        data.currentStreak++;
+      }
+    } else {
+      data.currentStreak = 1;
+    }
+    data.lastActiveDate = today;
+    saveData(data);
+  }
+}
+
+// Notification Functions
+async function requestNotificationPermission() {
+  if (!('Notification' in window)) {
+    console.log('This browser does not support notifications');
+    return false;
+  }
+
+  if (Notification.permission === 'granted') {
+    return true;
+  }
+
+  if (Notification.permission !== 'denied') {
+    const permission = await Notification.requestPermission();
+    return permission === 'granted';
+  }
+
+  return false;
+}
+
+function sendNotification(title, body) {
+  if (Notification.permission === 'granted') {
+    new Notification(title, {
+      body,
+      icon: '/favicon.ico',
+      badge: '/favicon.ico'
+    });
+  }
+}
+
+// Wait for DOM before querying elements
+document.addEventListener('DOMContentLoaded', () => {
+
+  // Theme Toggle
+  const themeToggle = document.getElementById('themeToggle');
+  const currentTheme = localStorage.getItem('theme') || 'dark';
+  document.documentElement.setAttribute('data-theme', currentTheme);
+
+  themeToggle.addEventListener('click', () => {
+    const theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('theme', theme);
+  });
+
+  // Tab Navigation
+  const tabButtons = document.querySelectorAll('.tab-button');
+  const tabContents = document.querySelectorAll('.tab-content');
+
+  tabButtons.forEach(button => {
+    button.addEventListener('click', () => {
+      const tabId = button.getAttribute('data-tab');
+      
+      tabButtons.forEach(btn => btn.classList.remove('active'));
+      tabContents.forEach(content => content.classList.remove('active'));
+      
+      button.classList.add('active');
+      document.getElementById(`${tabId}-tab`).classList.add('active');
+    });
+  });
+
+  // Dashboard Functions
+  function updateDashboard() {
+    const data = getStoredData();
+    const completedTasks = data.tasks.filter(t => t.completed).length;
+    const totalTasks = data.tasks.length;
+    const completionRate = totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
+    
+    const todayPomodoros = data.pomodoroSessions.find(
+      s => s.date === new Date().toISOString().split('T')[0]
+    )?.count || 0;
+
+    document.getElementById('completedTasks').textContent = completedTasks;
+    document.getElementById('completionRate').textContent = `${completionRate}% completion rate`;
+    document.getElementById('todayPomodoros').textContent = todayPomodoros;
+    document.getElementById('currentStreak').textContent = `${data.currentStreak} days`;
+    document.getElementById('totalTasks').textContent = totalTasks;
+
+    // Update 7-day activity
+    const last7Days = Array.from({ length: 7 }, (_, i) => {
+      const date = new Date();
+      date.setDate(date.getDate() - (6 - i));
+      return date.toISOString().split('T')[0];
+    });
+
+    const weekData = last7Days.map(date => {
+      const sessions = data.pomodoroSessions.find(s => s.date === date)?.count || 0;
+      const dayTasks = data.tasks.filter(t => t.completedAt?.startsWith(date)).length;
+      return { date, sessions, tasks: dayTasks };
+    });
+
+    const maxActivity = Math.max(...weekData.map(d => d.sessions + d.tasks), 1);
+    
+    const weekActivityHTML = weekData.map((day, idx) => {
+      const date = new Date(day.date);
+      const dayName = date.toLocaleDateString('en-US', { weekday: 'short' });
+      const activityLevel = ((day.sessions + day.tasks) / maxActivity) * 100;
+      
+      return `
+        <div class="activity-day" style="animation-delay: ${idx * 50}ms">
+          <span class="day-name">${dayName}</span>
+          <div class="activity-bar-container">
+            <div class="activity-bar" style="width: ${activityLevel}%">
+              ${day.sessions + day.tasks > 0 ? `<span class="activity-label">${day.sessions}🍅 ${day.tasks}✓</span>` : ''}
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+    
+    document.getElementById('weekActivity').innerHTML = weekActivityHTML;
+
+    // Show perfect score message
+    const perfectScore = document.getElementById('perfectScore');
+    if (completionRate === 100 && totalTasks > 0) {
+      perfectScore.classList.remove('hidden');
+    } else {
+      perfectScore.classList.add('hidden');
+    }
+  }
+
+  // Task Functions
+  const addTaskBtn = document.getElementById('addTaskBtn');
+  const taskInputCard = document.getElementById('taskInputCard');
+  const taskInput = document.getElementById('taskInput');
+  const categorySelect = document.getElementById('categorySelect');
+  const submitTask = document.getElementById('submitTask');
+
+  let showingInput = false;
+
+  addTaskBtn.addEventListener('click', () => {
+    showingInput = !showingInput;
+    if (showingInput) {
+      taskInputCard.classList.remove('hidden');
+      addTaskBtn.innerHTML = '<span>❌</span> Cancel';
+      taskInput.focus();
+    } else {
+      taskInputCard.classList.add('hidden');
+      addTaskBtn.innerHTML = '<span>➕</span> Add Task';
+      taskInput.value = '';
+    }
+  });
+
+  function handleAddTask() {
+    const title = taskInput.value.trim();
+    const category = categorySelect.value;
+    
+    if (title) {
+      addTask(title, category);
+      taskInput.value = '';
+      showingInput = false;
+      taskInputCard.classList.add('hidden');
+      addTaskBtn.innerHTML = '<span>➕</span> Add Task';
+      updateTaskList();
+      updateDashboard();
+    }
+  }
+
+  submitTask.addEventListener('click', handleAddTask);
+  taskInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') handleAddTask();
+  });
+
+  function updateTaskList() {
+    const data = getStoredData();
+    const activeTasks = data.tasks.filter(t => !t.completed);
+    const completedTasks = data.tasks.filter(t => t.completed);
+    
+    const activeTasksSection = document.getElementById('activeTasksSection');
+    const completedTasksSection = document.getElementById('completedTasksSection');
+    const emptyTasks = document.getElementById('emptyTasks');
+    
+    if (activeTasks.length > 0) {
+      activeTasksSection.classList.remove('hidden');
+      document.getElementById('activeTasks').innerHTML = activeTasks.map(task => createTaskHTML(task)).join('');
+    } else {
+      activeTasksSection.classList.add('hidden');
+    }
+    
+    if (completedTasks.length > 0) {
+      completedTasksSection.classList.remove('hidden');
+      document.getElementById('completedTasks').innerHTML = completedTasks.map(task => createTaskHTML(task)).join('');
+    } else {
+      completedTasksSection.classList.add('hidden');
+    }
+    
+    if (data.tasks.length === 0) {
+      emptyTasks.classList.remove('hidden');
+    } else {
+      emptyTasks.classList.add('hidden');
+    }
+  }
+
+  function createTaskHTML(task) {
+    return `
+      <div class="task-item ${task.completed ? 'completed' : ''}">
+        <div class="task-checkbox ${task.completed ? 'completed' : ''}" onclick="handleToggleTask('${task.id}')">
+          ${task.completed ? '✓' : ''}
+        </div>
+        <div class="task-info">
+          <div class="task-title ${task.completed ? 'completed' : ''}">${task.title}</div>
+          <div class="task-category">${task.category}</div>
+        </div>
+        <button class="task-delete" onclick="handleDeleteTask('${task.id}')">🗑️</button>
+      </div>
+    `;
+  }
+
+  // Expose these handlers to global scope so the inline onclick in createTaskHTML works
+  window.handleToggleTask = function(taskId) {
+    toggleTask(taskId);
+    updateTaskList();
+    updateDashboard();
+  };
+
+  window.handleDeleteTask = function(taskId) {
+    deleteTask(taskId);
+    updateTaskList();
+    updateDashboard();
+  };
+
+  // Pomodoro Timer
+  const WORK_TIME = 25 * 60;
+  const BREAK_TIME = 5 * 60;
+
+  let timeLeft = WORK_TIME;
+  let isRunning = false;
+  let isBreak = false;
+  let hasPermission = false;
+  let timerInterval = null;
+
+  const timerDisplay = document.getElementById('timerDisplay');
+  const progressBar = document.getElementById('progressBar');
+  const pomodoroMode = document.getElementById('pomodoroMode');
+  const startPauseBtn = document.getElementById('startPauseBtn');
+  const resetBtn = document.getElementById('resetBtn');
+  const playPauseIcon = document.getElementById('playPauseIcon');
+  const playPauseText = document.getElementById('playPauseText');
+  const notificationPrompt = document.getElementById('notificationPrompt');
+  const enableNotifications = document.getElementById('enableNotifications');
+
+  requestNotificationPermission().then(granted => {
+    hasPermission = granted;
+    if (!granted) {
+      notificationPrompt.classList.remove('hidden');
+    }
+  });
+
+  enableNotifications.addEventListener('click', () => {
+    requestNotificationPermission().then(granted => {
+      hasPermission = granted;
+      if (granted) {
+        notificationPrompt.classList.add('hidden');
+      }
+    });
+  });
+
+  function updateTimerDisplay() {
+    const minutes = Math.floor(timeLeft / 60);
+    const seconds = timeLeft % 60;
+    timerDisplay.textContent = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+    
+    const totalTime = isBreak ? BREAK_TIME : WORK_TIME;
+    const progress = ((totalTime - timeLeft) / totalTime) * 100;
+    progressBar.style.width = `${progress}%`;
+  }
+
+  function handleTimerComplete() {
+    isRunning = false;
+    clearInterval(timerInterval);
+    
+    if (!isBreak) {
+      addPomodoroSession();
+      updateDashboard();
+      sendNotification('Pomodoro Complete! 🎉', 'Great work! Time for a 5-minute break.');
+      isBreak = true;
+      timeLeft = BREAK_TIME;
+      pomodoroMode.textContent = 'Break Time 🌟';
+    } else {
+      sendNotification('Break Complete! ✨', 'Ready to start another focus session?');
+      isBreak = false;
+      timeLeft = WORK_TIME;
+      pomodoroMode.textContent = 'Focus Time 🎯';
+    }
+    
+    updateTimerDisplay();
+    updatePlayPauseButton();
+  }
+
+  function updatePlayPauseButton() {
+    if (isRunning) {
+      playPauseIcon.textContent = '⏸️';
+      playPauseText.textContent = 'Pause';
+    } else {
+      playPauseIcon.textContent = '▶️';
+      playPauseText.textContent = 'Start';
+    }
+  }
+
+  startPauseBtn.addEventListener('click', () => {
+    isRunning = !isRunning;
+    
+    if (isRunning) {
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        updateTimerDisplay();
+        
+        if (timeLeft === 0) {
+          handleTimerComplete();
+        }
+      }, 1000);
+    } else {
+      clearInterval(timerInterval);
+    }
+    
+    updatePlayPauseButton();
+  });
+
+  resetBtn.addEventListener('click', () => {
+    isRunning = false;
+    isBreak = false;
+    timeLeft = WORK_TIME;
+    clearInterval(timerInterval);
+    pomodoroMode.textContent = 'Focus Time 🎯';
+    updateTimerDisplay();
+    updatePlayPauseButton();
+  });
+
+  // Initialize
+  updateDashboard();
+  updateTaskList();
+  updateTimerDisplay();
+
+}); // end DOMContentLoaded
+    </script>
+</body>
+</html>
